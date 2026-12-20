@@ -1,0 +1,30 @@
+{% extends 'store/base.html' %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<section class="intro">
+  <h1>Filter coffee and pantry staples from Tamil Nadu</h1>
+  <p class="muted">Small-batch powders, oils and sweets, packed to order.</p>
+</section>
+
+<form class="filters" method="get">
+  <input type="hidden" name="q" value="{{ q }}">
+  <div class="chips">
+    <a class="chip {% if not active_category %}on{% endif %}" href="?{% if q %}q={{ q }}&{% endif %}sort={{ sort }}">All</a>
+    {% for c in categories %}
+      <a class="chip {% if active_category == c.slug %}on{% endif %}" href="?category={{ c.slug }}{% if q %}&q={{ q }}{% endif %}&sort={{ sort }}">{{ c.name }}</a>
+    {% endfor %}
+  </div>
+  <label class="sort">Sort
+    <select name="sort" onchange="this.form.submit()">
+      {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+</form>
+
+{% if products %}
+<div class="grid">{% for p in products %}{% include 'store/_card.html' %}{% endfor %}</div>
+{% else %}
+<p class="empty">No products match{% if q %} “{{ q }}”{% endif %}. <a href="{% url 'product_list' %}">Clear filters</a></p>
+{% endif %}
+{% endblock %}

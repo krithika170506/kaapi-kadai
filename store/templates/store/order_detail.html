@@ -1,0 +1,18 @@
+{% extends 'store/base.html' %}
+{% block title %}Order #{{ order.pk }}{% endblock %}
+{% block content %}
+<h1>Order #{{ order.pk }} <span class="tag">{{ order.get_status_display }}</span></h1>
+<p class="muted">Placed {{ order.created|date:"j M Y, g:i A" }}</p>
+<div class="two-col">
+  <div>
+    {% for i in order.items.all %}
+    <div class="line"><div class="grow"><strong>{{ i.name }}</strong><p class="muted">₹{{ i.price|floatformat:"-2" }} × {{ i.quantity }}</p></div><strong>₹{{ i.subtotal|floatformat:"-2" }}</strong></div>
+    {% endfor %}
+    <p class="row total"><strong>Total</strong><strong>₹{{ order.total|floatformat:"-2" }}</strong></p>
+  </div>
+  <aside class="summary">
+    <h2>Delivering to</h2>
+    <p>{{ order.full_name }}<br>{{ order.address|linebreaksbr }}<br>{{ order.city }} {{ order.pincode }}<br>{{ order.phone }}</p>
+  </aside>
+</div>
+{% endblock %}

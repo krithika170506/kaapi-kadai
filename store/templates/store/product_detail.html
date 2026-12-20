@@ -1,0 +1,29 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{% url 'product_list' %}">Shop</a> / <a href="{% url 'product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></nav>
+<section class="detail">
+  <div class="swatch big" style="--c: {{ product.color }}"><span>{{ product.mark }}</span></div>
+  <div>
+    <h1>{{ product.name }}</h1>
+    <p class="muted">{{ product.unit }}</p>
+    <p class="price xl">₹{{ product.price|floatformat:"-2" }}</p>
+    <p class="lead">{{ product.description }}</p>
+    {% if product.in_stock %}
+      <p class="muted">{% if product.stock <= 5 %}Only {{ product.stock }} left.{% else %}In stock.{% endif %}</p>
+      <form method="post" action="{% url 'cart_add' product.id %}" class="js-add buy">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label>Quantity
+          <select name="quantity">{% for n in qty_range %}<option>{{ n }}</option>{% endfor %}</select>
+        </label>
+        <button class="btn">Add to cart</button>
+      </form>
+    {% else %}<p class="tag out">Out of stock</p>{% endif %}
+  </div>
+</section>
+
+{% if related %}
+<h2>More in {{ product.category.name }}</h2>
+<div class="grid">{% for p in related %}{% include 'store/_card.html' %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kaapi Kadai{% endblock %} | Kaapi Kadai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="{% url 'product_list' %}">Kaapi Kadai</a>
+    <form class="search" action="{% url 'product_list' %}" method="get" role="search">
+      <input type="search" name="q" value="{{ q|default:'' }}" placeholder="Search coffee, podi, sweets" aria-label="Search products">
+    </form>
+    <nav class="nav">
+      {% if user.is_authenticated %}
+        <a href="{% url 'order_list' %}">Orders</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linklike">Log out ({{ user.username }})</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a href="{% url 'register' %}">Register</a>
+      {% endif %}
+      <a class="cart-link" href="{% url 'cart_detail' %}">Cart <span id="cart-count" class="badge" {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span></a>
+    </nav>
+  </div>
+</header>
+
+{% if messages %}
+<div class="wrap messages" role="status">
+  {% for m in messages %}<p class="msg {{ m.tags }}">{{ m }}</p>{% endfor %}
+</div>
+{% endif %}
+
+<main class="wrap">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer"><div class="wrap">Kaapi Kadai is a demo store built with Django. No real payments are taken.</div></footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="{% static 'store/app.js' %}"></script>
+</body>
+</html>

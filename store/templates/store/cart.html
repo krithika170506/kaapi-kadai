@@ -1,0 +1,38 @@
+{% extends 'store/base.html' %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if lines %}
+<div class="two-col">
+  <div>
+    {% for l in lines %}
+    <div class="line">
+      <div class="swatch mini" style="--c: {{ l.product.color }}"><span>{{ l.product.mark }}</span></div>
+      <div class="grow">
+        <a href="{{ l.product.get_absolute_url }}"><strong>{{ l.product.name }}</strong></a>
+        <p class="muted">{{ l.product.unit }} · ₹{{ l.product.price|floatformat:"-2" }} each</p>
+        <div class="row start">
+          <form method="post" action="{% url 'cart_update' l.product.id %}" class="inline">
+            {% csrf_token %}
+            <label class="sr">Quantity</label>
+            <input type="number" name="quantity" min="0" max="10" value="{{ l.quantity }}" class="qty">
+            <button class="btn ghost small">Update</button>
+          </form>
+          <form method="post" action="{% url 'cart_remove' l.product.id %}">{% csrf_token %}<button class="linklike">Remove</button></form>
+        </div>
+      </div>
+      <strong>₹{{ l.subtotal|floatformat:"-2" }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+  <aside class="summary">
+    <h2>Summary</h2>
+    <p class="row"><span>Subtotal</span><strong>₹{{ total|floatformat:"-2" }}</strong></p>
+    <p class="muted">Delivery is free on this demo store.</p>
+    <a class="btn block" href="{% url 'checkout' %}">Checkout</a>
+  </aside>
+</div>
+{% else %}
+<p class="empty">Your cart is empty. <a href="{% url 'product_list' %}">Browse products</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+<article class="card">
+  <a class="swatch" href="{{ p.get_absolute_url }}" style="--c: {{ p.color }}" aria-label="{{ p.name }}">
+    <span>{{ p.mark }}</span>
+  </a>
+  <div class="card-body">
+    <h3><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
+    <p class="muted">{{ p.unit }}</p>
+    <div class="row">
+      <strong class="price">₹{{ p.price|floatformat:"-2" }}</strong>
+      {% if p.in_stock %}
+      <form method="post" action="{% url 'cart_add' p.id %}" class="js-add">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn small">Add to cart</button>
+      </form>
+      {% else %}<span class="tag out">Out of stock</span>{% endif %}
+    </div>
+  </div>
+</article>

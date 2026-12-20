@@ -1,0 +1,14 @@
+{% extends 'store/base.html' %}
+{% block title %}Your orders{% endblock %}
+{% block content %}
+<h1>Your orders</h1>
+{% for o in orders %}
+<a class="order-row" href="{% url 'order_detail' o.pk %}">
+  <div><strong>Order #{{ o.pk }}</strong><p class="muted">{{ o.created|date:"j M Y, g:i A" }} · {{ o.items.count }} item{{ o.items.count|pluralize }}</p></div>
+  <span class="tag">{{ o.get_status_display }}</span>
+  <strong>₹{{ o.total|floatformat:"-2" }}</strong>
+</a>
+{% empty %}
+<p class="empty">No orders yet. <a href="{% url 'product_list' %}">Start shopping</a></p>
+{% endfor %}
+{% endblock %}
